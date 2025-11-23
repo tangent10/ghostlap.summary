@@ -1,0 +1,823 @@
+                                                [2025-10-13 Mon 13:00:00]
+% 2025.w41 Weekly Summary
+  id#595
+  {topic:dev.reckon * week:2025.w41 * type:devlog.weekly}
+
+----summary----
+Week 41 was the **genesis of the genius system** - establishing the foundational pattern of storing executable code as notions in the same database as user data. The breakthrough was solving three core problems: how to edit DB-stored code with LSP support (direct-content pattern), how to orchestrate multi-step operations declaratively (workflow framework), and how to make behavior discoverable (knowledge registry).
+----------------
+
+----theory concepts discovered----
+- **Code as data**: Executable behavior stored as notions with metadata, timestamps, relationships
+- **Hot reload by default**: Loading from DB on every execution = always fresh, no restarts
+- **Queryable behavior**: Search for code like you search for data (`SELECT name FROM notions WHERE name LIKE '/genius/actions/agenda.%'`)
+- **Unified search space**: Both code and data in same DB, one query finds both
+- **Metadata-rich code**: Actions have topics, types, timestamps - not just filenames
+----------------------------------
+
+----problem space explored----
+- **LSP editing for DB code** → Direct-content pattern (heredoc delimiters + extract/edit/saveback)
+- **Multi-step orchestration** → Workflow framework with @refs for data flow
+- **Discoverable behavior** → Knowledge registry (semantic paths vs file paths)
+- **Reducing coupling** → Actions reference by purpose (`/genius/actions/foo`) not location
+------------------------------
+
+----cool examples----
+- **Dailies geniusification**: 230 lines imperative code → 30 lines workflow call + 8 focused actions
+- **Console executor editable**: Edit the thing that executes code using itself
+- **Workflow composition**: 9-step dailies workflow with `@refs` passing data between steps
+- **Agenda cycling identical**: Works exactly like before but now DB-stored and editable
+--------------------
+
+----what shipped----
+- ✅ Genius action execution framework (knowledge registry, context building)
+- ✅ Sections genius parser for `----marker----` patterns
+- ✅ Direct-content editing workflow (dc_saveback)
+- ✅ Workflow framework with @refs syntax
+- ✅ Console executor as genius action (~300 lines extracted)
+- ✅ 8 dailies genius actions + 1 workflow (dailies.init_day)
+- ✅ Agenda todo cycling as genius action
+- ✅ Parameterized search for notions
+- ✅ Bracketed timestamp support in Date utility
+--------------------
+
+----architecture patterns-established----
+- **Three context patterns**: page-cursor (interactive), page-minimal (self-contained), workflow (composable)
+- **Genius types**: actions (atomic), workflows (orchestration), types (config), libraries (pure functions)
+- **Direct-content editing**: load → extract → edit with LSP → saveback
+- **@refs syntax**: Workflow data dependencies resolved from outputs + initial inputs
+- **Knowledge registry**: Load by semantic path, not file location
+--------------------------------------
+
+----what this enables----
+- Edit genius actions without restarting Neovim
+- Query for "all actions that use agenda library"
+- Compose new workflows by referencing existing actions
+- Time-travel through action versions (DB has timestamps)
+- Actions can return context metadata (dynamic keymaps)
+- Co-location of code and knowledge in unified search space
+------------------------
+
+----risks/tradeoffs----
+- **Version control awkward**: Git tracks binary DB, not individual genius actions
+- **Tooling assumptions broken**: LSP, linters expect code in files
+- **Debuggability opacity**: Stack traces show DB paths, can't cmd+click to source
+- **Catastrophic DB corruption**: Lose code AND data together (mitigation: frequent backups)
+- **Performance unknowns**: Loading from DB every time - overhead at scale?
+- **Opaque execution**: Which version am I running? Cached? Modified?
+-----------------------
+
+----days in week----
+- 2025-10-09 (Thu): Genius Actions Framework + Parameterized Search
+- 2025-10-10 (Fri): Agenda Todo Cycling Genius Action
+- 2025-10-11 (Sat): Console Execution + Workflow Genius Framework
+- 2025-10-12 (Sun): Genius Action Context Types + Agenda Rollover Bug Fix
+--------------------
+                                                [2025-10-20 Mon 13:00:00]
+% 2025.w42 Weekly Summary
+  id#596
+  {topic:dev.reckon * week:2025.w42 * type:devlog.weekly}
+
+----summary----
+Week 42 focused on making the genius system **self-describing and interactive**. The breakthrough was context metadata - actions can now return not just data, but also declare what UI/keymaps should be available when viewing their results. This enables actions to call other actions, creating composability at the UI level, not just data flow. Additionally, the direct-content editing pattern was formally documented as a core workflow.
+----------------
+
+----theory concepts discovered----
+- **Self-aware actions**: Actions declare both what they need (inputs) AND what they provide (outputs + UI context)
+- **Context as UI and data**: Context is no longer just execution parameters - it's also dynamic keymaps, filetypes, autocmds
+- **Actions calling actions (UI level)**: Keymaps can invoke other genius actions, creating interactive result browsing
+- **Pattern emergence → formalization**: Direct-content editing graduated from "workflow" to "documented pattern"
+- **Contract-driven development**: `@param context` annotations define explicit contracts between callers and actions
+----------------------------------
+
+----problem space explored----
+- **How do action results become interactive?** → Actions return `{context = {keymaps = {...}}}` structure
+- **How to make keymaps context-specific?** → Buffer-local keymaps applied to output page based on action's declared context
+- **How to compose actions at UI level?** → Keymaps reference other genius actions via semantic paths, loaded on-demand
+- **How to document emergent patterns?** → Dedicated pattern documentation section with evolution timeline
+------------------------------
+
+----cool examples----
+- **K keymap on search results**: Console queries return context declaring K keymap for peek-notion - results become navigable
+- **Actions returning context**: `console.execute` returns keymaps to apply, handler applies them automatically
+- **Peek-notion in float**: Press K on any notion name → instant preview with syntax highlighting
+- **Direct-content workflow formalized**: Full documentation of load → extract → edit with LSP → saveback pattern
+- **Dynamic inputs function**: Keymaps use `inputs = function(ctx)` to capture current line/cursor for next action
+--------------------
+
+----what shipped----
+- ✅ Context type annotations for all 11 genius actions (page-cursor, page-minimal, workflow)
+- ✅ Context metadata framework (`modules/notions/genius/context.lua`)
+- ✅ Peek-notion action (`/genius/actions/notions/name.peek-notion`)
+- ✅ Console execute returns context metadata with K keymap
+- ✅ Direct-content pattern formal documentation (notion format, workflow, benefits/tradeoffs)
+- ✅ Buffer-local keymap application system
+- ✅ Actions-calling-actions infrastructure (keymap → load action → execute)
+--------------------
+
+----architecture patterns established----
+- **Context metadata structure**: Actions return `{context = {keymaps = [{key, mode, action, inputs, desc}], filetype = "..."}}`
+- **Dynamic input functions**: `inputs = function(ctx)` captures runtime context (current line, cursor position)
+- **Buffer-local keymap scoping**: Context keymaps don't pollute global space
+- **Action loading in keymaps**: Keymaps reference actions by path, loaded fresh from DB on each invocation
+- **Output page vs transient floats**: Context applies to persistent output page, not ephemeral floats
+--------------------------------------
+
+----what this enables----
+- Search results have built-in navigation (K to peek any notion)
+- Actions can declare their own UI interactions
+- Keymaps adapt to what's being viewed (context-aware interfaces)
+- Actions compose at UI level (not just data pipelines)
+- Results are interactive, not static text dumps
+- Foundation for mode-switching, autocmds, highlights in context metadata
+------------------------
+
+----risks tradeoffs----
+- **Context keymaps always applied**: K keymap shadows LSP peek - need manual `:nunmap <buffer> K` for LSP
+- **Not fully context-aware yet**: Keymaps apply broadly to output page, not specific to content type
+- **Actions must return specific structure**: No validation of context metadata shape
+- **Handler code cached**: Changes to context application require nvim restart
+- **Timing constraints**: Float-based actions can't use context metadata (returned after float shown)
+-----------------------
+
+----key insight----
+The genius system evolved from "code in database" to "self-describing interactive system". Actions don't just execute - they declare what UI should exist when viewing their results. This is a step toward **self-modifying environments** where the system itself can be inspected and navigated using the same genius action primitives.
+-------------------
+
+----days in week----
+- 2025-10-13 (Mon): Complete Context Type Annotations + Context Metadata Framework + Direct-Content Pattern Documentation
+--------------------
+                                                [2025-10-27 Mon 13:00:00]
+% 2025.w43 Weekly Summary
+  id#597
+  {topic:dev.reckon * week:2025.w43 * type:devlog.weekly}
+
+----summary----
+Week 43 was the **maturation week** - the genius system evolved from working prototype to coherent architecture. Major cleanup removed 400+ lines of legacy code, formal architecture was documented, and the "agenda fractals" system emerged as a solution to the ephemerality gradient problem. Schema factories introduced type-driven development, and the "State-of-the-Notion" review pattern established a checkpoint practice for stepping back and reflecting on what's been built.
+----------------
+
+----theory concepts discovered----
+- **Progressive detail (fractals)**: Todo items can expand from ephemeral lines to full notions with metadata on-demand
+- **Ephemerality gradient**: Throwaway todos → signal todos → full notions → notion graphs
+- **Schema factories as constructors**: Types aren't just data - they're factories that encapsulate business logic
+- **97% geniusification metric**: Healthy target for code-in-DB vs code-in-files (not 100%)
+- **Type-driven development**: Schemas define structure AND provide factory methods for creating conformant notions
+- **State-of-the-Notion reviews**: Periodic reflection comparing to existing paradigms (Smalltalk, Lisp machines, database-oriented programming)
+----------------------------------
+
+----problem space explored----
+- **When should ephemeral become persistent?** → Agenda fractals: press Enter on todo → expand to full notion
+- **How to reduce code duplication?** → Cleanup revealed most modules were just routing to genius actions
+- **How to ensure type conformance?** → Schema factories that return pre-structured Notion objects
+- **How to sync state between line and notion?** → Agenda line wins, sync-on-open pattern
+- **How to document emerging architecture?** → Formal genius types taxonomy, composition rules, naming conventions
+------------------------------
+
+----cool examples----
+- **404 lines removed**: Audit revealed 95% already in genius, deleted duplicate/routing code
+- **Agenda fractals**: `- [>] implement feature` → press Enter → full notion with metadata template
+- **Schema factories**: `todo_item_schema.new(title, ...) → returns Notion` with business logic baked in
+- **Multiline metadata**: Clean 12-char aligned fields for metadata-heavy notions
+- **Clear/add chaining**: `notion:clear_metadata():add_metadata{style="multiline"}` for metadata sync
+- **State-of-the-Notion review**: Compared genius to Smalltalk images, identified trade-offs honestly
+--------------------
+
+----what shipped----
+- ✅ 404 lines of legacy code removed (313 + 91 in phases)
+- ✅ Formal genius architecture documentation (types, naming, composition rules)
+- ✅ Genius action verb taxonomy (15 Tier 1 verbs, specialized Tier 2)
+- ✅ Agenda fractals system (progressive detail expansion)
+- ✅ Schema factories (`genius.type.schema` pattern)
+- ✅ `agenda.open-todo` action (fractal expansion for todos)
+- ✅ `Notion:clear_metadata()` method with lexer integration
+- ✅ Multiline metadata formatting (`style = "multiline"`)
+- ✅ Console snippet marks persistence
+- ✅ Nil handling in workflow @refs (supports false, 0, "", nil)
+--------------------
+
+----architecture patterns established----
+- **Genius types taxonomy**: actions, workflows, lib, types (enum/schema), apps
+- **Naming conventions**: `{domain}.{verb}_{object}` with standardized verbs
+- **Composition rules**: Apps → Workflows → Actions → Libraries (unidirectional)
+- **Schema factory pattern**: `new()` method returns Notion with business logic applied
+- **Sync-on-open**: Agenda line canonical, sync when opening full notion (bounded drift acceptable)
+- **Geniusification target**: 97% (not 100% - entry points remain in code)
+- **State-of-the-Notion reviews**: Periodic checkpoint pattern for architectural reflection
+--------------------------------------
+
+----what this enables----
+- Type-driven development (schemas create conformant notions)
+- Progressive detail (start simple, add complexity on-demand)
+- Clear architecture boundaries (95%+ of logic in genius system)
+- Honest trade-off assessment (version control, tooling, debugging)
+- Todo items can carry full context when needed (metadata, timestamps, relationships)
+- Clean metadata sync between ephemeral lines and persistent notions
+------------------------
+
+----risks tradeoffs----
+- **Status drift by design**: Agenda line and full notion can diverge between opens (acceptable bounded drift)
+- **No schema validation yet**: Factory creates conformant notions, but no enforcement after creation
+- **Pairs() non-determinism**: Had to search for `__FILL__` instead of hardcoding field positions
+- **Lexer expects full notion text**: Had to reconstruct timestamp + name + body for metadata operations
+- **Manual save workflow**: User must explicitly save metadata changes (Know Your Tools philosophy)
+-----------------------
+
+----key insight----
+The genius system reached **architectural coherence** this week. By measuring geniusification (97%), establishing formal patterns (schema factories, verb taxonomy), and introducing progressive detail (fractals), the system transitioned from "experimental prototype" to "documented architecture." The State-of-the-Notion review showed self-awareness - using the system to understand itself, comparing honestly to existing paradigms, acknowledging trade-offs.
+-------------------
+
+----days in week----
+- 2025-10-22 (Tue): Dailies Cleanup + Genius Architecture Definition
+- 2025-10-24 (Thu): Notification Bug Fix + Future Architecture Brainstorming
+- 2025-10-25 (Fri): Agenda Fractals + Schema Factories
+- 2025-10-26 (Sat): Metadata Sync for Agenda Fractals
+--------------------
+                                                [2025-10-28 Tue 18:49:13]
+% 2025.w44 Weekly Summary
+  id#635
+  {
+    topic : dev.reckon
+    week  : 2025.w44
+    type  : devlog.weekly
+  }
+
+
+----summary----
+
+---------------
+
+----theory concepts discovered----
+
+----------------------------------
+
+----problem space explored----
+
+------------------------------
+
+----cool examples----
+
+--------------------
+
+----what shipped----
+
+--------------------
+
+----architecture patterns established----
+
+--------------------------------------
+
+----what this enables----
+
+------------------------
+
+----risks tradeoffs----
+
+-----------------------
+
+----key insight----
+
+-------------------
+
+----days in week----
+
+--------------------
+
+                                                [2025-11-03 Mon 14:51:27]
+% 2025.w45 Weekly Summary
+  id#684
+  {
+    topic : dev.reckon
+    week  : 2025.w45
+    type  : devlog.weekly
+  }
+
+----summary----
+Week 45 was the **graph navigation and infrastructure week** - the ngraph system emerged as a schema-driven navigation layer for knowledge graphs, while database infrastructure matured with proper cascade deletes. The Radar layout reached production quality with dual-file genius editing, enabling full LSP support while preserving metadata access. A fundamental tension surfaced around metadata rendering: should metadata be embedded in content or programmatically generated? The week ended with robust database hygiene (foreign key enforcement) and a deeper appreciation for semantic ordering over arbitrary consistency.
+
+overall a lighter week than i was hoping for but moving in the right direction. just uncovering all the stuff to do, i suppose this is a good problem that all these features + tech debts are accumulating, i think gone are the days of "ok what do i do next?"
+---------------
+
+----theory concepts discovered----
+- **Inverse relations eliminate duplication**: Query same relation bidirectionally (source_id vs target_id) using inverse flag - halves storage
+- **Resolver + selector pattern**: Clean separation between "finding" targets (resolver computes query) and "choosing" among candidates (selector handles preferences)
+- **Schema-driven navigation**: Navigation logic as explorable data in genius schemas, not hardcoded in page handlers
+- **Fractal vs structural navigation**: Content navigation (agenda → todo-item) vs graph navigation (day ↔ week, prev/next) serve different purposes
+- **Per-connection settings in SQLite**: PRAGMA foreign_keys must be set for every new connection - not database-persistent
+- **Metadata ordering as architectural signal**: Pairs() non-determinism highlights deeper question of embedded vs programmatic rendering
+----------------------------------
+
+----problem space explored----
+- **How to avoid module duplication across layouts?** → Radar imports reckon.modules, stays minimal
+- **How to edit genius code with LSP?** → Dual-file pattern: editor.source (code) + editor.notion (metadata)
+- **How to navigate knowledge graphs without duplication?** → Inverse relations: canonical directions create, inverse directions query
+- **How to make navigation extensible?** → Genius schemas define per-node-type navigation rules
+- **Why weren't cascade deletes working?** → Foreign keys disabled by default, needed per-connection PRAGMA
+- **Should metadata be in content or DB?** → Tension between embedded parsing and programmatic rendering
+------------------------------
+
+----cool examples----
+- **Radar dual-file editing**: F7 toggles between raw source (LSP-enabled) and full notion view (metadata-rich)
+- **Navigate_ngraph single handler**: Replaced 4 navigation functions with one schema-driven handler
+- **Inverse flag elegance**: `prev` doesn't create relations, it queries `next` by target_id instead of source_id
+- **Schema as documentation + logic**: ngraph.dailies.today defines navigation AND provides fallback computation
+- **Connection-per-query simplicity**: SQLite overhead negligible, avoided persistent connection complexity
+- **Metadata ordering revealed architecture**: Attempted alphabetical sort, realized semantic ordering needed instead
+--------------------
+
+----what shipped----
+- ✅ Radar layout with genius browser/editor (minimal, imports reckon.modules)
+- ✅ Dual-file genius editing (editor.source + editor.notion with F7 toggle)
+- ✅ Ngraph navigation system (c-j/c-k/c-p/c-n for dailies)
+- ✅ Schema-driven navigation with inverse relations
+- ✅ Relations.attach_links genius action (creates temporal links)
+- ✅ Navigate_ngraph unified handler (replaces 4 separate functions)
+- ✅ PRAGMA foreign_keys enforcement (adapter + tools + schema)
+- ✅ Cascade delete for props (via FK constraint)
+- ✅ Date:add_days() with DST-safe manipulation
+- ✅ Fixed OptionSet autocmd (isolated to signal layout)
+- ✅ Fixed radar saveback (removed is_modified check)
+--------------------
+
+----architecture patterns established----
+- **Minimal layout pattern**: Radar imports reckon.modules, defines only layout-specific config/handlers
+- **Dual-file genius editing**: Source file (LSP) + notion view (metadata) with toggle
+- **Inverse relation pattern**: Canonical directions create, inverse directions query by target_id
+- **Genius navigation schemas**: Path `/genius/types/ngraph.{topic}.{node_type}` defines per-type navigation
+- **Resolver + selector separation**: Finding targets (deterministic) vs choosing (preferential)
+- **Connection-per-query with PRAGMA**: Prepend `PRAGMA foreign_keys = ON` to every query
+- **Hybrid relation creation**: Schema-driven auto-creation + logical fallback computation
+- **Separation of concerns**: OptionSet (options only) vs page:save_state() (content + options)
+--------------------------------------
+
+----what this enables----
+- Navigate knowledge graphs without creating duplicate relations (halves storage)
+- Add new navigation domains (devlogs, docs) by creating genius schemas, no code changes
+- Edit genius code with full LSP support while preserving metadata access
+- Automatic cascade deletion of props when notions deleted (no orphaned data)
+- Extensible navigation: schema defines rules, handler executes uniformly
+- Single connection-per-query architecture stays simple, no connection lifecycle management
+- Query relations bidirectionally from single storage direction
+------------------------
+
+----risks tradeoffs----
+- **Week → days one-to-many incomplete**: Resolver pattern assumes one query → one target, can't create relations to all 7 days
+- **Metadata ordering still arbitrary**: Reverted alphabetical sort, pairs() remains non-deterministic
+- **Relation cascade not implemented**: Relations are separate notions, won't cascade delete automatically
+- **No schema validation**: Malformed ngraph schemas will error at runtime
+- **Knowledge cache disabled**: Slower genius execution during development (temporary)
+- **OptionSet affects all layouts**: Changed global behavior, needs broader testing
+- **Query system lacks OR support**: Can't query `type IN ['week', 'today']` for one-to-many relations
+-----------------------
+
+----key insight----
+Week 45 revealed **the power of treating behavior as data**. Schema-driven ngraph navigation makes the system explorable: you can query for navigation schemas, visualize relation graphs, and extend domains without touching code. The inverse relation pattern showed how constraints (avoid duplication) drive elegant design (query bidirectionally). But the metadata ordering conflict exposed a deeper architectural question: when does embedded format (parseable text) become more costly than programmatic rendering (DB as truth)? The genius system is maturing from "code in database" toward "system that describes itself."
+-------------------
+
+----days in week----
+- 2025-11-03 (Sun): Radar Layout Initial Implementation (genius browser/editor)
+- 2025-11-05 (Tue): Radar Bug Fixes (spurious saves, page indexing, cache issues)
+- 2025-11-06 (Wed): Ngraph Navigation System + Relations.attach_links
+- 2025-11-07 (Thu): Schema-Driven Ngraph with Inverse Relations
+- 2025-11-09 (Sat): PRAGMA Foreign Keys + Database Infrastructure
+--------------------
+                                                [2025-11-10 Mon 11:15:00]
+% 2025.w46 Weekly Summary
+  id#784
+  {
+    week  : 2025.w46
+    topic : dev.reckon
+    type  : devlog.weekly
+  }
+
+----summary----
+
+Week 46 was a transformative week that evolved from metadata architecture cleanup into building a complete monadic cognition pipeline system. Started with refactoring metadata to database-as-source-of-truth, discovered fundamental limitations in the Query/ResultSet approach while adding table formatting, then designed and implemented the Think module with Mind monad as a complete replacement. The week culminated in performance optimizations (250x query speedup) and adding interactive navigation from query results. This represents a major architectural milestone - moving from ad-hoc data transformations to a principled, composable, type-aware pipeline system.
+
+---------------
+
+----theory concepts discovered----
+
+**Monads as the foundation for thoughtstuff manipulation**
+- Mind monad with Bind/Map/of primitives enables pure functional composition
+- Error monad (shape="Error") provides clean error propagation without exceptions
+- Maybe monad (Nothing) handles optional values without nil checks
+- Writer monad pattern via event system enables deferred side-effects
+
+**Reader monad via Mind parameter**
+- Passing Mind as second parameter to predicates enables context-aware operations
+- Doesn't break monad purity (read-only access)
+- Pattern: fn(item, mind) throughout Filter, Map, GroupBy, Sort
+
+**Shape system bridges static and dynamic typing**
+- Runtime type tracking without compile-time guarantees
+- Generic type support: List<T>, Dict<K,V>
+- Shape-based polymorphic dispatch solves N×M operation/type explosion
+- Wildcard matching for flexible operation constraints
+
+**Two-phase pipeline architecture**
+- SQL phase (push-down predicates) for performance
+- Lua phase (arbitrary transformations) for flexibility
+- Clear boundary via Execute() operation
+- Composability: Query is just another Mind operation
+
+**Immutability with mutable side channels**
+- Attention and shape are immutable (pure data flow)
+- Memory, messages, meta are mutable (practical context)
+- Justified separation: values vs accumulating context
+
+----------------------------------
+
+----problem space explored----
+
+**Non-deterministic metadata ordering**
+- Lua pairs() iteration order revealed deeper architectural questions
+- Led to database-as-source-of-truth decision
+- Sequence preservation via props array with explicit ordering
+
+**Polymorphic pipeline operations**
+- Table() sorting issue exposed fundamental type system gap
+- N operations × M types = combinatorial explosion
+- Operations need structural awareness (header vs data rows)
+- Solved via shape system and type-aware dispatch
+
+**Query performance bottlenecks**
+- 4-5 second queries traced to Date.new() subprocess spawning
+- 568 notions × Date.new() = 880ms overhead (94% of total time)
+- Hot path optimization vs one-off convenience trade-offs
+
+**Navigation and interactivity**
+- Query results as static data vs interactive exploration interface
+- Metadata synchronization through pipeline transformations
+- Table row mapping to notion IDs for <CR> navigation
+
+**Dual representation complexity**
+- Props array (ordered) vs metadata dict (lookup) maintenance burden
+- Sync functions proliferate, error-prone
+- ReckonProps metatable eliminated duplication elegantly
+
+**Error propagation in pipelines**
+- Exception-based errors break composition
+- Error-as-value (shape="Error") enables short-circuit with Bind
+- Recovery via Catch/OrElse operations
+
+------------------------------
+
+----cool examples----
+
+**ReckonProps metatable for ergonomic access**
+```lua
+-- Instead of dual representation (props + metadata):
+notion.props.type     -- Returns value directly via __index
+notion.props.tags     -- Returns array if multiple values
+#notion.props         -- Array length still works
+ipairs(notion.props)  -- Iteration still works
+```
+
+**Boolean logic composition in queries**
+```lua
+Mind.from_db(dto)
+  :Query({
+    AND = {
+      {type = {starts_with = "genius."}},
+      {OR = {
+        {name = {contains = "sync"}},
+        {content = {contains = "metadata"}}
+      }}
+    }
+  })
+```
+
+**Context-aware filtering with reader monad**
+```lua
+Mind.of({1, 2, 3, 4, 5})
+  :SetS("threshold", 3)
+  :Filter(function(item, mind)
+    return item > mind:Get("threshold", 1)
+  end)
+  -- Results: {4, 5}
+```
+
+**Interactive table navigation**
+```lua
+Mind.from_db(dto)
+  :Query({name = {contains = "devlog"}})
+  :Map(function(n) return {name = n.name, type = n.props.type} end)
+  :Sort(function(a, b) return a.name < b.name end)
+  :Bind(function(items, m)
+    m.meta.source_notion_ids = vim.tbl_map(function(i) return i.id end, items)
+    return items
+  end)
+  :Table({cols = "all_keys"})
+  :WithNavigation()
+  -- Press <CR> on any row to jump to that notion
+```
+
+**Event-based deferred side effects**
+```lua
+Mind.from_db(dto)
+  :Query({type = "daily"})
+  :Log("Found dailies", {notify = true})  -- Registers flush event
+  :Filter(function(n) return n.props.date > "2025.11.01" end)
+  :Log("Filtered to recent", {notify = true})
+  :Flush()  -- Fires all accumulated notifications
+```
+
+**Performance: os.date vs Date.new**
+```lua
+-- Before: 4-5 seconds (568 subprocess spawns)
+for i, row in ipairs(rows) do
+  row.timestamp = Date.new(row.timestamp).str
+end
+
+-- After: 17ms (direct formatting)
+for i, row in ipairs(rows) do
+  row.timestamp = os.date("%Y-%m-%d %a %H:%M:%S", row.timestamp)
+end
+```
+
+--------------------
+
+----what shipped----
+
+**Mon (2025-11-10):**
+- Database-as-source-of-truth metadata architecture
+- metadata_style column with CHECK constraint
+- Style detection and preservation (single/multi × tight/wide)
+- Lexer enforcement of single metadata block
+- Removed Notion.add_metadata() (90 lines)
+
+**Tue (2025-11-11):**
+- Fixed metadata_style save chain and trailing `}` bug
+- ReckonProps metatable with __index for dict-like access
+- Eliminated dual representation entirely (-1,217 lines net)
+- Deleted metadata.lua and productions system (882 lines)
+- Updated all genius schemas to use props arrays
+
+**Wed (2025-11-12):**
+- Props update fix in DTO.update() and DTO.upsert()
+- Complete Unified Query API with predicates module
+- QueryBuilder with immutable chaining (Where/And/Or/Not)
+- ResultSet with pipeline operations (Filter/Map/Sort/Take/Skip/GroupBy)
+- Two-phase architecture (SQL + Lua transformations)
+- Table() formatting with flexible column specification
+- ORDER BY and LIMIT SQL support
+
+**Thu (2025-11-13):**
+- Complete Think module implementation
+- Mind monad with full monad primitives (Bind/Map/of/error/nothing)
+- Shape system with generics (List<T>, Dict<K,V>)
+- 17+ operations: Query, Filter, Map, GroupBy, Sort, Take, Skip, Count, First, At, IsEmpty, Names, Ids, Log, Table, Distinct, Flatten, FlatMap, Any, All, Reduce, Find
+- Boolean logic support in Query and Filter (AND/OR/NOT)
+- Event system for deferred side-effects (On/Fire/Flush)
+- Reader monad pattern (predicates receive Mind parameter)
+- Memory API (Set/SetS/Get)
+
+**Fri (2025-11-14):**
+- Fixed Map() to be properly monadic (item-wise transformation)
+- Query performance optimization (250x speedup: 4-5s → 17ms)
+- Navigation from output.txt tables to notions (<CR> keymap)
+- WithNavigation() operation for interactive tables
+- Fixed F7 page cycling on notes page
+
+--------------------
+
+----architecture patterns established----
+
+**Database-as-source-of-truth for metadata**
+- Content column stores body-only (no metadata text)
+- Props table stores structured metadata with sequence
+- metadata_style column stores formatting preference
+- Parser generates metadata on write from props
+
+**Monadic composition pattern**
+- All operations are Mind → Mind transformations
+- Bind enables composition with automatic error propagation
+- Immutable attention/shape + mutable memory/messages/meta
+- Terminal vs non-terminal distinction dissolved
+
+**Shape-based polymorphic dispatch**
+- Operations check shape before executing
+- Clean error messages for shape mismatches
+- Generic type support (List<T>, Dict<K,V>)
+- Wildcard matching for flexible constraints
+
+**Two-phase query pipeline**
+- Phase 1: SQL WHERE clause (leverage indexes)
+- Phase 2: Lua transformations (arbitrary complexity)
+- Execute() transitions between phases
+- Query is just another Mind operation
+
+**Reader monad via parameter passing**
+- Predicates receive (item, mind) for context access
+- Doesn't break monad purity (read-only)
+- Enables context-aware transformations
+- Pattern across Filter, Map, GroupBy, Sort, Bind
+
+**Event-based deferred side effects**
+- Operations register events during execution
+- Events fire at explicit lifecycle points (flush, complete, error)
+- Keyed events prevent duplicates and fire once
+- Safe execution protects pipeline from callback errors
+
+**LSP-friendly operation attachment**
+- Delegation stubs in mind.lua for each operation
+- Lazy-load operation modules on first call
+- LSP sees methods naturally without @field annotations
+- Modular implementation with unified API surface
+
+**Metatable patterns for ergonomic APIs**
+- ReckonProps __index for dict-like access on array
+- Shape .str computed property via __index
+- Preserves array operations while adding convenience
+
+--------------------------------------
+
+----what this enables----
+
+**Composable data transformations**
+- Chain arbitrary operations without ceremony
+- Mix database queries and in-memory transformations seamlessly
+- Context accumulates through pipeline (memory, metadata)
+- Error handling automatic via monad
+
+**Interactive query exploration**
+- Query results become navigable interfaces
+- <CR> on table row jumps to notion
+- Explore duplicates, debug data issues interactively
+- F7 cycles between output and notes pages
+
+**Type-safe polymorphism without rigidity**
+- Operations know what shapes they work on
+- Clear errors on shape mismatches
+- But still Lua-flexible (no compile-time constraints)
+- Foundation for genius-based operation override
+
+**Performance at scale**
+- 250x speedup (4-5s → 17ms for 568 notions)
+- SQL-level filtering leverages indexes
+- Hot path optimized (eliminated subprocess spawning)
+- Can process large result sets interactively
+
+**Foundation for DSL compilation**
+- Mind pipeline is compilation target
+- Can optimize query generation
+- Enable reusable templates
+- Genius-defined operations via delegation
+
+**Genius-based customization path**
+- Core operations in Lua (stable, LSP-friendly)
+- Domain logic in geniuses (hot-reload, notions-as-code)
+- Hybrid: Lua fallback, genius opt-in
+- Smooth migration as geniuses mature
+
+**Context-aware transformations**
+- Predicates access pipeline state via Mind parameter
+- Memory stores intermediate results
+- Messages accumulate diagnostics
+- Meta tracks nvim integration (navigation, source IDs)
+
+**Deterministic metadata rendering**
+- Sequence preserved from database
+- Style detected and maintained
+- No more random ordering from pairs()
+- Props metatable enables ergonomic access
+
+------------------------
+
+----risks tradeoffs----
+
+**Think module is unproven in production**
+- Built over 2 days, not battle-tested
+- May have edge cases or performance issues
+- Existing geniuses still use ResultSet/Query
+- Migration path needed, backward compatibility concerns
+
+**Shape inference is basic**
+- Infers from first item (assumes homogeneous lists)
+- Polymorphic lists may get incorrect shape
+- No context-aware inference yet
+- May need manual :Shape() overrides
+
+**Navigation metadata synchronization is fragile**
+- source_notion_ids out of sync after Sort/Filter/GroupBy
+- Must manually rebuild with Bind after transformations
+- No validation or warnings when out of sync
+- Table row mapping assumes fixed format (header + separator)
+
+**Memory mutation vs immutability tension**
+- Attention/shape immutable but memory/messages/meta mutable
+- Philosophically justified but potentially confusing
+- Need clear mental model of when mutation is acceptable
+- Documentation critical for onboarding
+
+**Event system is new and minimally explored**
+- Only "flush" event defined and used
+- No lifecycle events (error, complete, transform) yet
+- Event ordering non-deterministic (hash table iteration)
+- Default handlers not implemented
+
+**Date.new() remains a performance hazard**
+- Still spawns subprocess, just avoided in hot paths
+- Could bite elsewhere in codebase
+- No warning in documentation about overhead
+- Need audit of other Date.new() usage
+
+**No transaction support yet**
+- Props delete + insert not atomic
+- Could fail partway through leaving incomplete data
+- Unlikely but possible edge case
+- Future work required
+
+**Boolean logic structure not validated**
+- Could pass {AND = "not an array"} without error
+- Nested logic failures don't show which part failed
+- Error messages could be more helpful
+
+**ResultSet/Query still exist (duplication)**
+- Two ways to do pipelines now (old + new)
+- Maintenance burden until migration complete
+- Potential confusion for new code
+- Need deprecation plan
+
+-----------------------
+
+----key insight----
+
+**The monad is the unit of thoughtstuff manipulation.**
+
+What started as fixing non-deterministic metadata ordering evolved into discovering that we needed a principled way to compose transformations on notions-as-data. The Mind monad isn't just a nice functional programming pattern - it's the foundational abstraction that makes "reasoning about thoughtstuff" tractable.
+
+The breakthrough came when we realized the Query/ResultSet polymorphism problem (Table sorting header rows) wasn't a bug to fix but a symptom of missing type information. We needed operations that understand what they're operating on. But adding a full static type system would lose Lua's flexibility. The shape system is the sweet spot: runtime type tracking with compile-time-like dispatch.
+
+The second insight was that database queries and in-memory transformations are the same thing - both are Mind → Mind operations. Query doesn't return a ResultSet that you then transform; Query IS a transformation that happens to hit the database. This unification means we can optimize across the boundary (SQL push-down) while keeping the API simple and composable.
+
+The reader monad pattern (passing Mind as second parameter) emerged naturally when we needed context-aware filtering. It's not breaking the monad - it's giving predicates read access to the accumulated state. This is what enables powerful transformations like "filter by items above the threshold stored in memory" without breaking composition.
+
+Error propagation via shape="Error" and short-circuiting in Bind means errors are values, not exceptions. This makes pipelines resilient and composable even in the presence of failures. Catch/OrElse for recovery, nothing for optionals, events for deferred effects - these are all monad patterns working together.
+
+The philosophical implication: if notions are units of thoughtstuff, then Mind is how we think about thinking. Transformations are thoughts applied to thoughts. Memory is accumulated context. Messages are the trace of reasoning. Shape is structural awareness. Events are deferred intentions. Navigation is the bridge back to the interface.
+
+This is the architecture that enables treating notions-as-code seriously. The monad makes transformation composable, the shape system makes it type-aware, the event system makes it observable, and the reader pattern makes it context-sensitive. Together, they form the foundation for reasoning about code that reasons about itself.
+
+-------------------
+
+----days in week----
+
+- 2025-11-10 Mon: Metadata architecture refactor (database-as-source-of-truth)
+- 2025-11-11 Tue: Bug fixes, ReckonProps metatable, dual representation elimination
+- 2025-11-12 Wed: Props update fix, Unified Query API (3 sessions)
+- 2025-11-13 Thu: Think module implementation (5 sessions)
+- 2025-11-14 Fri: Map fix, query performance optimization, navigation
+
+--------------------
+
+                                                [2025-11-18 Tue 11:39:37]
+% 2025.w47 Weekly Summary
+  id#1185
+  {
+    week  : 2025.w47
+    topic : dev.reckon
+    type  : devlog.weekly
+  }
+
+----summary----
+
+---------------
+
+----theory concepts discovered----
+
+----------------------------------
+
+----problem space explored----
+
+------------------------------
+
+----cool examples----
+** Batch saves for many notions in a file is a HUGE ux/performance improvement **
+--------------------
+
+----what shipped----
+
+--------------------
+
+----architecture patterns established----
+
+--------------------------------------
+
+----what this enables----
+
+------------------------
+
+----risks tradeoffs----
+
+-----------------------
+
+----key insight----
+
+-------------------
+
+----days in week----
+
+--------------------
+
+

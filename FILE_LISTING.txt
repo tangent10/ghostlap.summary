@@ -1,0 +1,79 @@
+/home/ghostlapdev/projects/ghostlap/review//
+├── FILE_LISTING.txt
+├── OVERVIEW.md
+├── README.md
+├── core/
+│   ├── config.lua
+│   ├── init.lua
+│   ├── layout/
+│   │   ├── handler.lua
+│   │   └── init.lua
+│   ├── page/
+│   │   ├── handler.lua
+│   │   ├── init.lua
+│   │   └── types.lua
+│   └── state.lua
+├── docs/
+│   ├── CLAUDE.md
+│   ├── RECKON.md
+│   ├── RULES.md
+│   ├── devlog-weekly.rk
+│   └── new-reckon.md
+└── reckon/
+    ├── config.lua
+    ├── db.lua
+    ├── init.lua
+    └── modules/
+        ├── genius/
+        │   ├── context.lua
+        │   ├── init.lua
+        │   ├── notions/
+        │   │   ├── init.lua
+        │   │   ├── lexer.lua
+        │   │   └── parser.lua
+        │   ├── pantheon.lua
+        │   ├── sections.lua
+        │   └── workflow.lua
+        ├── notions/
+        │   ├── dto.lua
+        │   ├── init.lua
+        │   ├── parsing/
+        │   │   ├── init.lua
+        │   │   ├── lexer_base.lua
+        │   │   └── parser_base.lua
+        │   └── props.lua
+        └── think/
+            ├── init.lua
+            ├── mind.lua
+            ├── operations/
+            │   ├── all.lua
+            │   ├── any.lua
+            │   ├── at.lua
+            │   ├── count.lua
+            │   ├── distinct.lua
+            │   ├── filter.lua
+            │   ├── filter_keys.lua
+            │   ├── find.lua
+            │   ├── first.lua
+            │   ├── flat_map.lua
+            │   ├── flatten.lua
+            │   ├── group_by.lua
+            │   ├── ids.lua
+            │   ├── is_empty.lua
+            │   ├── iter.lua
+            │   ├── log.lua
+            │   ├── map.lua
+            │   ├── names.lua
+            │   ├── query/
+            │   │   ├── init.lua
+            │   │   └── predicates.lua
+            │   ├── reduce.lua
+            │   ├── skip.lua
+            │   ├── sort.lua
+            │   ├── table.lua
+            │   ├── take.lua
+            │   ├── to_array.lua
+            │   └── with_navigation.lua
+            └── shape.lua
+
+13 directories, 63 files
